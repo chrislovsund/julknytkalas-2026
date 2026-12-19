@@ -2,7 +2,7 @@ import { createItem } from "@/lib/board";
 import { errorResponse, json, rateLimit, readJson } from "@/lib/http";
 
 export async function POST(request: Request) {
-  const limited = rateLimit(request, 40, 60_000);
+  const limited = rateLimit("item-write", 80, 60_000);
   if (limited) return limited;
   try {
     const body = await readJson(request);

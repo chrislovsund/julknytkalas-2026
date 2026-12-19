@@ -2,7 +2,7 @@ import { deleteItem, updateItem } from "@/lib/board";
 import { errorResponse, json, rateLimit, readJson } from "@/lib/http";
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/items/[id]">) {
-  const limited = rateLimit(request, 60, 60_000);
+  const limited = rateLimit("item-write", 80, 60_000);
   if (limited) return limited;
   try {
     const { id } = await ctx.params;
@@ -14,7 +14,7 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/items/[id]
 }
 
 export async function DELETE(request: Request, ctx: RouteContext<"/api/items/[id]">) {
-  const limited = rateLimit(request, 40, 60_000);
+  const limited = rateLimit("item-write", 80, 60_000);
   if (limited) return limited;
   try {
     const { id } = await ctx.params;

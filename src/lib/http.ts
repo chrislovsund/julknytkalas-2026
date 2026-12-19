@@ -1,5 +1,6 @@
 import { BoardError } from "./board";
 
+const MAX_BODY_BYTES = 8_000;
 const hits = new Map<string, { count: number; resetAt: number }>();
 
 export function json(data: unknown, status = 200): Response {
@@ -19,18 +20,18 @@ export function errorResponse(error: unknown): Response {
   return json({ error: "Något gick fel. Försök igen." }, 500);
 }
 
-export function clientKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip") || "local";
+function pruneHits(now: number) {
+  for (const [key, entry] of hits) {
+    if (entry.resetAt <= now) hits.delete(key);
+  }
 }
 
-export function rateLimit(request: Request, limit: number, windowMs: number): Response | null {
-  const key = `${clientKey(request)}:${limit}:${windowMs}`;
+export function rateLimit(bucket: string, limit: number, windowMs: number): Response | null {
   const now = Date.now();
-  const current = hits.get(key);
+  pruneHits(now);
+  const current = hits.get(bucket);
   if (!current || current.resetAt <= now) {
-    hits.set(key, { count: 1, resetAt: now + windowMs });
+    hits.set(bucket, { count: 1, resetAt: now + windowMs });
     return null;
   }
   current.count += 1;
@@ -41,13 +42,39 @@ export function rateLimit(request: Request, limit: number, windowMs: number): Re
 }
 
 export async function readJson(request: Request): Promise<Record<string, unknown>> {
-  const length = Number(request.headers.get("content-length") ?? "0");
-  if (length > 8_000) {
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
     throw new BoardError("Förfrågan är för stor", 413);
   }
+
+  const reader = request.body?.getReader();
+  if (!reader) {
+    throw new BoardError("Ogiltig förfrågan", 400);
+  }
+
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      throw new BoardError("Förfrågan är för stor", 413);
+    }
+    chunks.push(value);
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     throw new BoardError("Ogiltig förfrågan", 400);
   }

@@ -193,10 +193,23 @@ export function Board({ initialBoard }: { initialBoard: BoardData }) {
   return (
     <div className="page">
       <header className="hero">
+        <div className="hero-ornament" aria-hidden="true">
+          <svg viewBox="0 0 220 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 18H84M136 18H210" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1" />
+            <path d="M58 18C66 12 73 11 81 18C73 25 66 24 58 18Z" fill="currentColor" fillOpacity="0.18" />
+            <path d="M162 18C154 12 147 11 139 18C147 25 154 24 162 18Z" fill="currentColor" fillOpacity="0.18" />
+            <circle cx="48" cy="18" r="2.2" fill="currentColor" fillOpacity="0.6" />
+            <circle cx="172" cy="18" r="2.2" fill="currentColor" fillOpacity="0.6" />
+            <path
+              d="M110 2L113.8 12.2L124 8L117.8 16.2L128 18L117.8 19.8L124 28L113.8 23.8L110 34L106.2 23.8L96 28L102.2 19.8L92 18L102.2 16.2L96 8L106.2 12.2L110 2Z"
+              fill="currentColor"
+            />
+          </svg>
+        </div>
         <p className="eyebrow">Hemma hos Jenny & Christian</p>
         <h1>Julknytkalas 2026</h1>
         <p className="lede">
-          Hemma hos Jenny & Christian. Fyra sällskap delar på julbordet, och alla ser ändringarna direkt.
+          Fyra sällskap delar på julbordet — välj vad ni tar med, så ser alla ändringarna direkt.
         </p>
         <div className="hero-meta">
           <span>4 sällskap</span>
@@ -530,8 +543,10 @@ export function Board({ initialBoard }: { initialBoard: BoardData }) {
 }
 
 function GroupCard({ group, items, mine }: { group: Group; items: Item[]; mine: boolean }) {
+  const roleClass =
+    group.lead === "Värdar" ? "role-host" : group.lead === "Vego" ? "role-vego" : "role-guest";
   return (
-    <article className={mine ? "group-card mine" : "group-card"}>
+    <article className={`group-card ${roleClass}${mine ? " mine" : ""}`}>
       <p className="lead">{group.lead}</p>
       <h3>{group.title}</h3>
       {items.length === 0 ? (

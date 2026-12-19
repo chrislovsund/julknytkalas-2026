@@ -1,7 +1,10 @@
+import { requireBoardAccess } from "@/lib/access";
 import { deleteItem, updateItem } from "@/lib/board";
 import { errorResponse, json, rateLimit, readJson, readVisitor, withVisitorCookie } from "@/lib/http";
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/items/[id]">) {
+  const denied = requireBoardAccess(request);
+  if (denied) return denied;
   const visitor = readVisitor(request);
   const limited = rateLimit(visitor, "write");
   if (limited) return withVisitorCookie(limited, request, visitor);
@@ -15,6 +18,8 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/items/[id]
 }
 
 export async function DELETE(request: Request, ctx: RouteContext<"/api/items/[id]">) {
+  const denied = requireBoardAccess(request);
+  if (denied) return denied;
   const visitor = readVisitor(request);
   const limited = rateLimit(visitor, "write");
   if (limited) return withVisitorCookie(limited, request, visitor);

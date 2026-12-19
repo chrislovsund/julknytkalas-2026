@@ -70,7 +70,13 @@ function formatUpdated(iso: string): string {
   }).format(date);
 }
 
-export function Board({ initialBoard }: { initialBoard: BoardData }) {
+export function Board({
+  initialBoard,
+  accessToken,
+}: {
+  initialBoard: BoardData;
+  accessToken?: string;
+}) {
   const [board, setBoard] = useState<BoardData>(initialBoard);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("alla");
@@ -80,15 +86,26 @@ export function Board({ initialBoard }: { initialBoard: BoardData }) {
   const [pendingDelete, setPendingDelete] = useState<Item | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const authHeaders = useCallback(
+    (extra?: HeadersInit): HeadersInit => {
+      const headers = new Headers(extra);
+      if (accessToken) headers.set("x-board-token", accessToken);
+      return headers;
+    },
+    [accessToken],
+  );
+
   const load = useCallback(async (silent = false) => {
     try {
-      const next = await readBoard(await fetch("/api/board", { cache: "no-store" }));
+      const next = await readBoard(
+        await fetch("/api/board", { cache: "no-store", headers: authHeaders() }),
+      );
       setBoard((current) => (current && current.revision === next.revision ? current : next));
       if (!silent) setError(null);
     } catch (err) {
       if (!silent) setError(err instanceof Error ? err.message : "Kunde inte hämta listan.");
     }
-  }, []);
+  }, [authHeaders]);
 
   useEffect(() => {
     const tick = () => {
@@ -120,7 +137,9 @@ export function Board({ initialBoard }: { initialBoard: BoardData }) {
     setBusyId(itemId ?? "board");
     setError(null);
     try {
-      const next = await readBoard(await fetch(path, init));
+      const next = await readBoard(
+        await fetch(path, { ...init, headers: authHeaders(init.headers) }),
+      );
       setBoard(next);
       return true;
     } catch (err) {

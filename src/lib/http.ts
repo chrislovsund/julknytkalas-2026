@@ -71,12 +71,8 @@ function hit(bucket: string, limit: number, windowMs: number): boolean {
 }
 
 export function rateLimit(visitor: Visitor, kind: "read" | "write"): Response | null {
-  const windowMs = 60_000;
-  const visitorLimit = kind === "read" ? 90 : 40;
-  const globalLimit = kind === "read" ? 4_000 : 300;
-  const visitorBlocked = hit(`${kind}:${visitor.id}`, visitorLimit, windowMs);
-  const globalBlocked = hit(`${kind}:global`, globalLimit, windowMs);
-  if (visitorBlocked || globalBlocked) {
+  const limit = kind === "read" ? 90 : 40;
+  if (hit(`${kind}:${visitor.id}`, limit, 60_000)) {
     return json({ error: "För många ändringar just nu. Vänta en liten stund." }, 429);
   }
   return null;

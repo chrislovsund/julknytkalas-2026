@@ -60,7 +60,7 @@ textarea {
     linear-gradient(155deg, var(--crimson) 0%, var(--crimson-deep) 100%);
   border: 1px solid rgba(237, 211, 156, 0.35);
   border-radius: 28px;
-  padding: 26px 20px 24px;
+  padding: 26px 20px 84px;
   margin-bottom: 18px;
   box-shadow: 0 22px 48px rgba(84, 20, 20, 0.22);
   overflow: hidden;
@@ -469,6 +469,108 @@ textarea {
   font-size: 0.92rem;
 }
 
+.snowfall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.4px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 2.2px, transparent 2.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1.6px);
+  background-size: 90px 110px, 150px 170px, 60px 80px;
+  background-position: 0 0, 40px 60px, 20px 30px;
+  animation: snowfall 18s linear infinite;
+}
+
+.snowfall.page-wide {
+  position: fixed;
+  z-index: -1;
+  opacity: 0.55;
+  animation-duration: 26s;
+}
+
+@keyframes snowfall {
+  from {
+    background-position: 0 0, 40px 60px, 20px 30px;
+  }
+  to {
+    background-position: 0 220px, 40px 400px, 20px 270px;
+  }
+}
+
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero > .snowfall {
+  position: absolute;
+  z-index: 0;
+}
+
+.hero > .hero-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 14px;
+  z-index: 1;
+  opacity: 0.9;
+  background:
+    radial-gradient(circle, #f6d58a 2.2px, transparent 3px) 0 0 / 34px 14px repeat-x,
+    radial-gradient(circle, #8fc4a6 2.2px, transparent 3px) 17px 7px / 34px 14px repeat-x;
+  pointer-events: none;
+}
+
+.hero > .hero-fir {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+  height: 64px;
+  color: #123126;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 52px;
+  height: 14px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.85), transparent 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.page-fir {
+  display: block;
+  width: 100%;
+  height: 84px;
+  margin-top: 26px;
+  color: var(--pine);
+  opacity: 0.9;
+}
+
+.god-jul {
+  margin-top: 6px;
+  font-family: var(--font-display), Fraunces, Georgia, serif;
+  font-style: italic;
+  color: var(--crimson);
+  font-size: 1.05rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    animation: none;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -483,7 +585,7 @@ textarea {
   }
 
   .hero {
-    padding: 36px 32px 30px;
+    padding: 36px 32px 84px;
   }
 
   .toolbar {

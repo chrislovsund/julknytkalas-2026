@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { FirRow, Snowfall } from "@/components/WinterDecor";
 import {
   CATEGORIES,
   type Board as BoardData,
@@ -211,7 +212,10 @@ export function Board({
 
   return (
     <div className="page">
+      <Snowfall page />
       <header className="hero">
+        <div className="hero-lights" aria-hidden="true" />
+        <Snowfall />
         <div className="hero-ornament" aria-hidden="true">
           <svg viewBox="0 0 220 36" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M10 18H84M136 18H210" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1" />
@@ -235,6 +239,7 @@ export function Board({
           <span>{unassigned.length} kvar att fördela</span>
           <span>Uppdaterad {formatUpdated(board.updatedAt)}</span>
         </div>
+        <FirRow className="hero-fir" />
       </header>
 
       <section className="toolbar" aria-label="Snabbval">
@@ -551,11 +556,13 @@ export function Board({
         </div>
       ) : null}
 
+      <FirRow className="page-fir" />
       <footer className="foot">
         <p>
           Ändringar sparas automatiskt
           {myGroupTitle ? ` · du tar från ${myGroupTitle}` : ""}.
         </p>
+        <p className="god-jul">God jul och ett gott nytt år ❄</p>
       </footer>
     </div>
   );

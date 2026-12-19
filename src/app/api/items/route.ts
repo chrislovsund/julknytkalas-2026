@@ -1,13 +1,14 @@
 import { createItem } from "@/lib/board";
-import { errorResponse, json, rateLimit, readJson } from "@/lib/http";
+import { errorResponse, json, rateLimit, readJson, readVisitor, withVisitorCookie } from "@/lib/http";
 
 export async function POST(request: Request) {
-  const limited = rateLimit("item-write", 80, 60_000);
-  if (limited) return limited;
+  const visitor = readVisitor(request);
+  const limited = rateLimit(visitor, "write");
+  if (limited) return withVisitorCookie(limited, request, visitor);
   try {
     const body = await readJson(request);
-    return json(await createItem(body), 201);
+    return withVisitorCookie(json(await createItem(body), 201), request, visitor);
   } catch (error) {
-    return errorResponse(error);
+    return withVisitorCookie(errorResponse(error), request, visitor);
   }
 }

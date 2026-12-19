@@ -1,25 +1,27 @@
 import { deleteItem, updateItem } from "@/lib/board";
-import { errorResponse, json, rateLimit, readJson } from "@/lib/http";
+import { errorResponse, json, rateLimit, readJson, readVisitor, withVisitorCookie } from "@/lib/http";
 
 export async function PATCH(request: Request, ctx: RouteContext<"/api/items/[id]">) {
-  const limited = rateLimit("item-write", 80, 60_000);
-  if (limited) return limited;
+  const visitor = readVisitor(request);
+  const limited = rateLimit(visitor, "write");
+  if (limited) return withVisitorCookie(limited, request, visitor);
   try {
     const { id } = await ctx.params;
     const body = await readJson(request);
-    return json(await updateItem(id, body));
+    return withVisitorCookie(json(await updateItem(id, body)), request, visitor);
   } catch (error) {
-    return errorResponse(error);
+    return withVisitorCookie(errorResponse(error), request, visitor);
   }
 }
 
 export async function DELETE(request: Request, ctx: RouteContext<"/api/items/[id]">) {
-  const limited = rateLimit("item-write", 80, 60_000);
-  if (limited) return limited;
+  const visitor = readVisitor(request);
+  const limited = rateLimit(visitor, "write");
+  if (limited) return withVisitorCookie(limited, request, visitor);
   try {
     const { id } = await ctx.params;
-    return json(await deleteItem(id));
+    return withVisitorCookie(json(await deleteItem(id)), request, visitor);
   } catch (error) {
-    return errorResponse(error);
+    return withVisitorCookie(errorResponse(error), request, visitor);
   }
 }

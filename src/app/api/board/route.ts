@@ -1,14 +1,15 @@
 import { connection } from "next/server";
 import { getBoard } from "@/lib/board";
-import { errorResponse, json, rateLimit } from "@/lib/http";
+import { errorResponse, json, rateLimit, readVisitor, withVisitorCookie } from "@/lib/http";
 
-export async function GET() {
+export async function GET(request: Request) {
   await connection();
-  const limited = rateLimit("board-read", 600, 60_000);
-  if (limited) return limited;
+  const visitor = readVisitor(request);
+  const limited = rateLimit(visitor, "read");
+  if (limited) return withVisitorCookie(limited, request, visitor);
   try {
-    return json(await getBoard());
+    return withVisitorCookie(json(await getBoard()), request, visitor);
   } catch (error) {
-    return errorResponse(error);
+    return withVisitorCookie(errorResponse(error), request, visitor);
   }
 }

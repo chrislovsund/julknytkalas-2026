@@ -16,7 +16,7 @@ const sourceSans = Source_Sans_3({
 
 export const metadata: Metadata = {
   title: "Julknytkalas 2026",
-  description: "Ansvarsfördelning för julbordet hemma hos Jenny & Christian.",
+  description: "Julknytkalaset 2026 är över – tack för i år!",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
